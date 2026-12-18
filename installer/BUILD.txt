@@ -1,0 +1,4 @@
+Build the installer (needs Go 1.21+):
+1. Copy ..\Viral_Mod\scripts into installer\payload\scripts
+2. go build -trimpath -ldflags "-s -w -X main.Version=1.0.0 -X main.DefaultManifestURL=https://raw.githubusercontent.com/Sonur11/Viral/main/latest.json" -o Viral_Installer.exe .
+   (set GOOS=windows GOARCH=amd64 when building on another system)
