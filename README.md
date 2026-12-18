@@ -1,5 +1,8 @@
 # Viral – Social Media Manhunt
 
+> **BETA** – developer release. It works and has been played through, but expect rough edges. Back up your save games
+> and please report bugs as GitHub issues (attach the `[viral]` lines from `vise.log`).
+
 A fan-made mod for the PC port of GTA VI (VODKA + VISE). Created by **Sonur11**.
 
 Bystanders film you when you cause trouble and upload the clips, and you become famous.
@@ -139,8 +142,9 @@ At most **3** people react at once. You are not recognized while driving faster 
 The police put a wanted poster of you online (1–3 s delay) in these cases:
 
 - **At 6 stars: at once.** Fame jumps straight to 100, you do not have to escape first (`POSTER_INSTANT_STARS`).
-- **When the police lose you but the stars are still there** (a search area is created): after the police have lost you
-  for 3 s (`POSTER_SEARCH_SECONDS`).
+- **When the police lose you but the stars are still there** (a search area is created): after the police, who had
+  spotted you before, have lost you for 3 s (`POSTER_SEARCH_SECONDS`). Stars while the police have not found you yet
+  do not count.
 - **When the stars are gone** because you escaped (no death, no arrest).
 
 Fame depends on the **highest star count of that chase**:

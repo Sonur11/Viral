@@ -25,7 +25,7 @@ import (
 var payload embed.FS
 
 // Set at build time (-ldflags "-X main.Version=...").
-var Version = "1.0.2"
+var Version = "1.0.3"
 
 // Default place to look for updates. Can be overridden without a rebuild by putting the
 // address into a file named update_url.txt next to this program.
@@ -296,7 +296,13 @@ func get(url string, limit int64) ([]byte, error) {
 	if !strings.HasPrefix(url, "https://") {
 		return nil, fmt.Errorf("only https addresses are allowed")
 	}
-	c := &http.Client{Timeout: 30 * time.Second}
+	c := &http.Client{Timeout: 30 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if req.URL.Scheme != "https" || len(via) > 5 {
+				return fmt.Errorf("redirect not allowed")
+			}
+			return nil
+		}}
 	r, err := c.Get(url)
 	if err != nil {
 		return nil, err
@@ -420,7 +426,7 @@ func doUpdate(game string) {
 }
 
 func main() {
-	fmt.Printf("Viral - Social Media Manhunt  (installer %s)\n", Version)
+	fmt.Printf("Viral - Social Media Manhunt  (installer %s, BETA)\n", Version)
 	fmt.Println("Unofficial fan-made mod. Not affiliated with Rockstar Games or Take-Two.")
 	fmt.Println("Created by Sonur11")
 	fmt.Println()

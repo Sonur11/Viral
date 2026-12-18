@@ -31,6 +31,7 @@ local poster_paid = 0 -- poster fame already given in this chase (the totals of 
 local instant_done = false -- the 6-star poster was already given in this chase
 local lost_since: number? = nil -- since when the police have lost you while you still have stars
 local next_search_check = 0
+local seen_by_police = false -- the police have actually spotted you in this chase (needed before a search phase counts)
 local outfit_bonus_at: { [string]: number } = {} -- last time a change lowered fame
 -- times at which the next filmer may start during the current incident (sorted)
 local film_slots: { number } = {}
@@ -143,9 +144,12 @@ local function search_tick(me: string, now: number)
         return
     end
     if Game.in_pursuit(me) then
+        seen_by_police = true
         lost_since = nil
         return
     end
+    -- stars with the police not yet on you (they are still on their way) are no search phase
+    if not seen_by_police then return end
     lost_since = lost_since or now
     if now - lost_since < Config.POSTER_SEARCH_SECONDS or poster_pending then return end
     local stars = math.clamp(episode_max_stars, 0, 6)
@@ -183,6 +187,7 @@ local function reset_episode()
     poster_paid = 0
     instant_done = false
     lost_since = nil
+    seen_by_police = false
 end
 
 -- What counts as trouble: shooting, fighting, a wanted level that goes up.
@@ -199,7 +204,7 @@ local function check_behaviour(me: string, now: number)
     if w >= Config.POSTER_INSTANT_STARS and not instant_done then
         -- top wanted level: the poster is online at once, no need to get away first
         instant_done = true
-        Fame.set(Game.model(me), Config.MAX_FAME)
+        Fame.add(Game.model(me), Config.MAX_FAME, true) -- (add, not set: starts the grace period)
         poster_paid = Config.MAX_FAME
         Game.log(string.format("%d stars: wanted poster online at once -> fame %d", w, Config.MAX_FAME))
         Game.notice("The police put a wanted poster of you online.", 5)
@@ -245,6 +250,9 @@ local function pick_bystander(me: string, min_d: number, max_d: number, prefer_d
 end
 
 local function scan_for_filmers(me: string, now: number)
+    for h, t in pairs(no_phone_until) do
+        if t < now then no_phone_until[h] = nil end
+    end
     if now >= next_recount then
         -- the crowd changes: more people around -> more may film (never cut running ones)
         next_recount = now + Config.CROWD_RECOUNT
@@ -460,6 +468,7 @@ vise.on_tick(function(_dt)
         if not paused then
             paused = true
             reset_episode() -- stars ended by a mission are no escape
+            poster_pending = nil
             Filmers.release_all("mission")
             Game.log("paused: a mission is running")
         end
@@ -502,4 +511,4 @@ vise.on_unload(function(reason)
     Filmers.release_all("script " .. reason)
 end)
 
-Game.log("loaded. Test keys: hold CTRL+SHIFT and press 0 status, 9 test incident, 8 reset fame, 7 +20 fame")
+Game.log("loaded (beta). Test keys: hold CTRL+SHIFT and press 0 status, 9 test incident, 8 reset fame, 7 +20 fame")

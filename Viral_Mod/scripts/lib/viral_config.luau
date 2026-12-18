@@ -12,9 +12,9 @@ Config.INCIDENT_SECONDS = 25 -- an incident stays "hot" this long after your las
 Config.INCIDENT_CHECK = 0.2 -- how often your behaviour is checked
 
 -- Filmers ---------------------------------------------------------------------------------
--- How many film you depends on the crowd: this share of the people who can see you
--- (6-40 m, on foot, no police, not panicking), at most FILMERS_MAX. Counted when trouble starts
--- and again every CROWD_RECOUNT seconds. Empty street: nobody; busy street: up to 6.
+-- How many film you depends on the crowd: the people who can see you (6-40 m, on foot, no police,
+-- not panicking). Counted when trouble starts and again every CROWD_RECOUNT seconds.
+-- Fewer than FILMERS_MIN_CROWD people: nobody; from FILMERS_FULL_CROWD people on: FILMERS_MAX.
 Config.FILMERS_MIN_CROWD = 3 -- fewer people around than this: nobody films
 Config.FILMERS_MIN = 1 -- with that many people around, at least this many film
 Config.FILMERS_MAX = 6 -- big crowd: this many
@@ -161,7 +161,8 @@ Config.POSTER_INSTANT_STARS = 6
 -- POSTER_SEARCH_SECONDS: how long the police must have lost you first. Only what is not yet paid
 -- in this chase is added, so the same chase never pays twice.
 Config.POSTER_ON_SEARCH = true
-Config.POSTER_SEARCH_SECONDS = 3
+Config.POSTER_SEARCH_SECONDS = 3 -- (only counts once the police have actually spotted you)
+
 -- Changing clothes ---------------------------------------------------------------------------
 Config.OUTFIT_CHECK = 3 -- seconds between outfit checks (one check takes ~0.3 ms)
 -- How much a change of look takes off (the biggest one applies):
@@ -200,7 +201,6 @@ Config.STARE_SECONDS_MIN = 3
 Config.STARE_SECONDS_MAX = 7
 -- What one person who has watched you long enough does, by fame (straight lines in between).
 -- Calls the police, or stares at you; everyone else does nothing.
--- (Values: calls x1.5 and stares /1.5 compared to the version of 18.12.)
 Config.RECOGNIZE_CALL = {
     { 10, 0.0 },
     { 20, 0.0009 },
@@ -227,7 +227,6 @@ Config.RECOGNIZE_STARE = {
 }
 
 -- Debug keys (hold CTRL+SHIFT) ------------------------------------------------------------------
-Config.DEBUG_LOG = true
 -- Extra developer keys (4 log outfit, 5 preview card, 6 report here). Off in the public version.
 Config.DEV_KEYS = false
 Config.KEY_STATUS = "0" -- status notice

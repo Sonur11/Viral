@@ -1,6 +1,7 @@
 VIRAL - Social Media Manhunt
 Mod for GTA VI PC (VODKA + VISE)
 Created by Sonur11
+BETA - developer release. Expect rough edges.
 
 Bystanders film you when you cause trouble and upload the videos, and you get
 famous. The more famous you are, the more often people recognize you and call

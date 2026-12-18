@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "url": "https://raw.githubusercontent.com/Sonur11/Viral/main/downloads/Viral_Mod_1.0.2.zip",
-  "sha256": "eb8acbba69254903d465f460330efcba33439cdf198485b0611769814e7475b0",
-  "notes": "At 6 stars the wanted poster is online at once (fame 100). The poster also goes up when the police lose you and a search area appears."
+  "version": "1.0.3",
+  "url": "https://raw.githubusercontent.com/Sonur11/Viral/main/downloads/Viral_Mod_1.0.3.zip",
+  "sha256": "1ccefb525c08c60814e557f21b31f332d86a47268c6a1a8dab5ebd3942a4d281",
+  "notes": "Beta. Search-phase poster only after the police spotted you; 6-star fame starts the grace period; small fixes."
 }
