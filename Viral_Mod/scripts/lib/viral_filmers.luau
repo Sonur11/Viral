@@ -37,6 +37,7 @@ type Filmer = {
     near_sum: number, -- quality x seconds (closeness, night, mask), for the average
     driveby: boolean, -- you drove past fast: clip cut short
     kind: string, -- what the clip shows, for the Snapmatic caption
+    demo: boolean, -- screenshot helper: stays longer, never calls the police, clip is not posted
 }
 
 local function closeness(d: number): number
@@ -113,7 +114,7 @@ end
 
 local function finish(f: Filmer, outcome: string)
     remove(f)
-    local posted = outcome == "kept" and f.clip >= Config.CLIP_MIN_SECONDS
+    local posted = outcome == "kept" and f.clip >= Config.CLIP_MIN_SECONDS and not f.demo
     if Filmers.on_finished then pcall(Filmers.on_finished :: any, outcome, posted, f.h) end
     if posted then
         Fame.queue_clip(f.who, f.value, f.kind)
@@ -130,7 +131,7 @@ end
 -- Start ---------------------------------------------------------------------------------------
 -- mode: "film" (default, during trouble), "call" (recognised you, phones the police right away),
 -- "stare" (recognised you, stops and watches you for a moment, no phone)
-function Filmers.start(h: string, me: string, mode: string?)
+function Filmers.start(h: string, me: string, mode: string?, demo: boolean?)
     local calls_first = mode == "call"
     local stare = mode == "stare"
     if active[key(h)] or count >= Config.MAX_FILMERS then return false end
@@ -142,6 +143,7 @@ function Filmers.start(h: string, me: string, mode: string?)
         will_call = math.random() < base * Config.CALL_BYSTANDER_FACTOR ^ incident_filmers
         incident_filmers += 1
     end
+    if demo then will_call = false end
     local f: Filmer = {
         h = h,
         who = Game.model(me),
@@ -161,6 +163,7 @@ function Filmers.start(h: string, me: string, mode: string?)
         near_sum = 0,
         driveby = false,
         kind = Filmers.current_kind,
+        demo = demo == true,
     }
     if calls_first then f.film_state = Config.CALL_STATE end
     active[key(h)] = f
@@ -169,7 +172,8 @@ function Filmers.start(h: string, me: string, mode: string?)
     if stare then
         f.stage = "staring"
         f.calls = false
-        f.until_t = now + Config.STARE_SECONDS_MIN + math.random() * (Config.STARE_SECONDS_MAX - Config.STARE_SECONDS_MIN)
+        f.until_t = now + (if f.demo then Config.DEMO_SECONDS
+            else Config.STARE_SECONDS_MIN + math.random() * (Config.STARE_SECONDS_MAX - Config.STARE_SECONDS_MIN))
         Game.clear_tasks(h)
         Game.hold_still(h, true)
         Game.face(h, me)
@@ -194,6 +198,13 @@ function Filmers.start(h: string, me: string, mode: string?)
     Game.log("filmer start" .. (if calls_first then " (recognised you, calling)" else "") ..
         ", state " .. f.film_state .. ", will call: " .. tostring(f.calls))
     return true
+end
+
+-- screenshot helpers: how many of the current people are demo people
+function Filmers.demo_count(): number
+    local n = 0
+    for _, f in pairs(active) do if f.demo then n += 1 end end
+    return n
 end
 
 function Filmers.new_incident()
@@ -297,7 +308,7 @@ local function step(f: Filmer, me: string, now: number, dt: number, shots_near: 
         if st ~= -1 then
             f.stage = if f.film_state == Config.CALL_STATE then "calling" else "filming"
             f.since = now
-            f.until_t = now + (if f.stage == "calling" then Config.CALL_SECONDS
+            f.until_t = now + (if f.demo then Config.DEMO_SECONDS elseif f.stage == "calling" then Config.CALL_SECONDS
                 else Config.FILM_SECONDS_MIN + math.random() ^ Config.FILM_LENGTH_SKEW * (Config.FILM_SECONDS_MAX - Config.FILM_SECONDS_MIN))
             if f.stage == "calling" then notice_once("call", "Someone recognised you and is calling the police.") end
             Game.set_phone_state(f.h, f.film_state)
@@ -367,6 +378,11 @@ local function step(f: Filmer, me: string, now: number, dt: number, shots_near: 
         end
         keep_phone(f, Config.CALL_STATE)
         keep_facing(f, me, now)
+        if now >= f.until_t and f.demo then
+            release(f, false)
+            finish(f, "kept")
+            return
+        end
         if now >= f.until_t then
             Game.report_sighting(me, Config.CALL_STARS, f.h)
             -- police are on their way; he stays on the line a little longer

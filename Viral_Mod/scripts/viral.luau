@@ -413,10 +413,53 @@ local function log_outfit(me: string)
     Game.notice("Viral: " .. #list .. " outfit pieces written to vise.log", 3)
 end
 
+-- Screenshot helpers (Config.DEMO_KEYS): nobody has to cause trouble and no stars appear.
+local demo_msg = 0
+local DEMO_MESSAGES = {
+    "Someone is filming you.",
+    "A witness is calling the police.",
+    "Someone recognised you and is calling the police.",
+    "You got away. The police put a wanted poster of you online.",
+    "The police put a wanted poster of you online.",
+    "Someone posted a video of you.",
+}
+local function demo_start(me: string, min_d: number, max_d: number, prefer_d: number, mode: string?): boolean
+    local h = pick_bystander(me, min_d, max_d, prefer_d)
+    return h ~= nil and Filmers.start(h, me, mode, true)
+end
+
+local function demo_keys(me: string)
+    if vise.input.just_pressed("1") then
+        if Filmers.demo_count() > 0 then
+            Filmers.release_all("demo off")
+            Game.notice("Viral demo: people sent away", 2)
+        elseif not demo_start(me, Config.RETREAT_IF_CLOSER + 1, Config.FILM_MAX_DIST, 18) then
+            Game.notice("Viral demo: nobody suitable in sight", 2)
+        end
+    elseif vise.input.just_pressed("2") then
+        local n = 0
+        for _ = 1, 4 do
+            if demo_start(me, Config.RETREAT_IF_CLOSER + 1, Config.FILM_MAX_DIST, 22) then n += 1 end
+        end
+        if n == 0 then Game.notice("Viral demo: nobody suitable in sight", 2) end
+    elseif vise.input.just_pressed("3") then
+        local a = demo_start(me, 3, Config.RECOGNIZE_RADIUS, 8, "stare")
+        local b = demo_start(me, 3, Config.RECOGNIZE_RADIUS + 10, 10, "call")
+        if not (a or b) then Game.notice("Viral demo: nobody suitable in sight", 2) end
+    elseif vise.input.just_pressed("4") then
+        demo_msg = demo_msg % #DEMO_MESSAGES + 1
+        Game.notice(DEMO_MESSAGES[demo_msg], 8)
+    else
+        return false
+    end
+    return true
+end
+
 -- Debug keys ---------------------------------------------------------------------------------
 local function debug_keys(me: string, now: number)
     if not (vise.input.is_down("CTRL") and vise.input.is_down("SHIFT")) then return end
     local who = Game.model(me)
+    if Config.DEMO_KEYS and demo_keys(me) then return end
     if vise.input.just_pressed(Config.KEY_STATUS) then
         Game.notice(string.format("Viral: fame %.0f (fading %.1f/min, grace %.0fs), %d filming, %d clips waiting%s. %s",
             Fame.get(who), decay_rate(me, incident_hot(now)), Fame.grace_left(who), Filmers.count(), Fame.pending_count(),

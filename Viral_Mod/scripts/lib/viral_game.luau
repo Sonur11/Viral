@@ -121,7 +121,7 @@ function Game.usable_bystander(h: string): boolean
     if player == true then return false end
     local _, foot = call("PED::IS_PED_ON_FOOT", "h->b", h)
     if foot ~= true then return false end
-    if Game.is_cop(h) then return false end
+    if Game.is_cop(h) or Game.is_armed_type(h) then return false end
     -- people already running in panic can't be handed a phone (seen in-game: "no phone")
     local _, fleeing = call("PED::IS_PED_FLEEING", "h->b", h)
     return fleeing ~= true
@@ -144,6 +144,24 @@ function Game.is_cop(h: string): boolean
             g, tostring(a), tostring(fac), Game.model(h), tostring(cop)))
     end
     return cop
+end
+
+-- Armed people and professionals never film or report you: SWAT, NOOSE, security, gang members
+-- (by relationship group, Config.NO_FILM_GROUPS) and anybody holding a weapon (Config.ARMED_DONT_FILM).
+local NO_FILM = {}
+for _, name in ipairs(Config.NO_FILM_GROUPS) do NO_FILM[vise.joaat(name)] = true end
+local armed_logged = 0
+function Game.is_armed_type(h: string): boolean
+    local _, g = call("PED::GET_PED_RELATIONSHIP_GROUP_HASH", "h->u32", h)
+    if type(g) == "number" and NO_FILM[g] then return true end
+    if not Config.ARMED_DONT_FILM then return false end
+    -- 6 = bullet and thrown/explosive weapons (fists and melee don't count)
+    local _, armed = call("WEAPON::IS_PED_ARMED", "h,i32->b", h, 6)
+    if armed == true and armed_logged < 8 then
+        armed_logged += 1
+        Game.log(string.format("armed person skipped (group %08X, model %s)", type(g) == "number" and g or 0, Game.model(h)))
+    end
+    return armed == true
 end
 
 -- Player behaviour -----------------------------------------------------------------------
@@ -231,10 +249,22 @@ function Game.wanted(me: string): number
     return tonumber(w) or 0
 end
 
+-- Raises the wanted level to at least `stars`. The result is read back and logged, because
+-- the game sometimes ignores the first call (seen after the wanted level was cleared by a trainer).
 function Game.raise_wanted_to(me: string, stars: number)
     local cur = Game.wanted(me)
     if cur >= stars then return end
-    call("PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", me, math.min(stars, 6))
+    local ok1 = call("PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", me, math.min(stars, 6))
+    local after = Game.wanted(me)
+    if after < stars then
+        -- not applied: apply it now
+        local ok2 = call("PLAYER::SET_PLAYER_WANTED_LEVEL_NOW", "h,b->", me, false)
+        local after2 = Game.wanted(me)
+        Game.log(string.format("wanted level %d -> %d after SET (call ok=%s), %d after SET_NOW (call ok=%s)",
+            cur, after, tostring(ok1), after2, tostring(ok2)))
+    else
+        Game.log(string.format("wanted level raised %d -> %d", cur, after))
+    end
 end
 
 -- A witness reports you: the police are sent to the caller's position and you get at least

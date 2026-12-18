@@ -48,6 +48,7 @@ They are counted when the trouble starts and again every 10 s.
 
 (`FILMERS_MIN_CROWD` 3, `FILMERS_MIN` 1, `FILMERS_MAX` 6, `FILMERS_FULL_CROWD` 20; in between it is a straight line, rounded at random.)
 
+- **Who never films or calls:** police (SWAT, NOOSE), security guards, army, gang members and anybody holding a gun or a thrown weapon (`NO_FILM_GROUPS`, `ARMED_DONT_FILM`).
 - **Timing:** the first person starts **3–6 s** after the trouble begins, the last of the first wave after **10–15 s**.
   When someone finishes and the trouble goes on, the next starts **6–18 s** later. If someone never gets a phone out,
   a replacement steps in after about 1–2.5 s.
@@ -116,15 +117,15 @@ Walking past is not enough. The decision is made once, when he first sees you, w
 | Fame | Calls the police | Stares |
 |---|---|---|
 | 10 | 0 % | 0 % |
-| 20 | 0.09 % | 3.9 % |
-| 30 | 0.5 % | 7.7 % |
-| 40 | 1.3 % | 11.3 % |
-| 50 | 2.5 % | 14.7 % |
-| 60 | 4 % | 18 % |
-| 70 | 5.9 % | 21.1 % |
-| 80 | 8.1 % | 24.1 % |
-| 90 | 10.7 % | 26.9 % |
-| 100 | 13.6 % | 29.5 % |
+| 20 | 0.14 % | 3.9 % |
+| 30 | 0.8 % | 7.7 % |
+| 40 | 2 % | 11.3 % |
+| 50 | 3.7 % | 14.7 % |
+| 60 | 6 % | 18 % |
+| 70 | 8.8 % | 21.1 % |
+| 80 | 12.1 % | 24.1 % |
+| 90 | 16 % | 26.9 % |
+| 100 | 20.4 % | 29.5 % |
 
 These chances are multiplied by:
 

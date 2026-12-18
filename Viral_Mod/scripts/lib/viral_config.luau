@@ -119,6 +119,17 @@ Config.CLOSENESS = { -- up to this distance, factor (averaged over the clip)
     { 25, 1.0 },
     { 40, 0.6 },
 }
+-- Who never films or reports you: police (always), these relationship groups (security, army,
+-- gangs, ...) and anybody who holds a weapon. A group name is looked up by its hash; the
+-- log shows every new group ("cop check: new group ...") if you want to add more.
+Config.NO_FILM_GROUPS = {
+    "SECURITY_GUARD", "ARMY", "PRIVATE_SECURITY",
+    "AMBIENT_GANG_LOST", "AMBIENT_GANG_MEXICAN", "AMBIENT_GANG_FAMILY", "AMBIENT_GANG_BALLAS",
+    "AMBIENT_GANG_MARABUNTE", "AMBIENT_GANG_CULT", "AMBIENT_GANG_SALVA", "AMBIENT_GANG_WEICHENG",
+    "AMBIENT_GANG_HILLBILLY", "GANG_1", "GANG_2", "GANG_3", "GANG_4", "GANG_5",
+    "GANG_6", "GANG_7", "GANG_8", "GANG_9", "GANG_10",
+}
+Config.ARMED_DONT_FILM = true -- anybody holding a gun or a thrown weapon: no filming, no calling
 Config.MAX_FAME = 100
 -- Fame fades per minute while no incident is running; the calmer you are, the faster.
 --   calm:     no stars, walking (<= FOOT_RUN_SPEED) or driving in town (<= CAR_TOWN_SPEED)
@@ -203,15 +214,15 @@ Config.STARE_SECONDS_MAX = 7
 -- Calls the police, or stares at you; everyone else does nothing.
 Config.RECOGNIZE_CALL = {
     { 10, 0.0 },
-    { 20, 0.0009 },
-    { 30, 0.0053 },
-    { 40, 0.0133 },
-    { 50, 0.0249 },
-    { 60, 0.0400 },
-    { 70, 0.0587 },
-    { 80, 0.0809 },
-    { 90, 0.1067 },
-    { 100, 0.1360 },
+    { 20, 0.0014 },
+    { 30, 0.0080 },
+    { 40, 0.0200 },
+    { 50, 0.0374 },
+    { 60, 0.0600 },
+    { 70, 0.0881 },
+    { 80, 0.1214 },
+    { 90, 0.1601 },
+    { 100, 0.2040 },
 }
 Config.RECOGNIZE_STARE = {
     { 10, 0.0 },
@@ -229,6 +240,12 @@ Config.RECOGNIZE_STARE = {
 -- Debug keys (hold CTRL+SHIFT) ------------------------------------------------------------------
 -- Extra developer keys (4 log outfit, 5 preview card, 6 report here). Off in the public version.
 Config.DEV_KEYS = false
+-- Screenshot helpers (hold CTRL+SHIFT): people film, call-pose or stare on demand, no trouble and
+-- no stars needed. They never really report you and their clips are not posted.
+-- 1 one person films you, 2 a few people film you, 3 one person stares and one phones,
+-- 4 shows the mod's messages one after the other. Off in the public version.
+Config.DEMO_KEYS = false
+Config.DEMO_SECONDS = 60 -- how long a demo person stays (press 1 again to send them away)
 Config.KEY_STATUS = "0" -- status notice
 Config.KEY_FORCE = "9" -- start an incident now (test without causing chaos)
 Config.KEY_RESET = "8" -- set fame to 0
