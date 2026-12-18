@@ -374,11 +374,11 @@ local function debug_keys(me: string, now: number)
         Game.notice("Viral: fame reset", 2)
     elseif vise.input.just_pressed(Config.KEY_FAME) then
         Fame.add(who, 20)
-    elseif vise.input.just_pressed(Config.KEY_OUTFIT) then
+    elseif Config.DEV_KEYS and vise.input.just_pressed(Config.KEY_OUTFIT) then
         log_outfit(me)
-    elseif vise.input.just_pressed(Config.KEY_POST) then
+    elseif Config.DEV_KEYS and vise.input.just_pressed(Config.KEY_POST) then
         Posts.announce(Filmers.current_kind, 10, Fame.get(who), true)
-    elseif vise.input.just_pressed(Config.KEY_REPORT) then
+    elseif Config.DEV_KEYS and vise.input.just_pressed(Config.KEY_REPORT) then
         Game.report_sighting(me, Config.CALL_STARS)
         Game.notice("Viral: witness report sent from here", 2)
     end
@@ -454,4 +454,4 @@ vise.on_unload(function(reason)
     Filmers.release_all("script " .. reason)
 end)
 
-Game.log("loaded. Debug: hold CTRL+SHIFT and press 0 status, 9 test incident, 8 reset fame, 7 +20 fame, 6 report here, 5 test Snapmatic card, 4 log outfit")
+Game.log("loaded. Test keys: hold CTRL+SHIFT and press 0 status, 9 test incident, 8 reset fame, 7 +20 fame")

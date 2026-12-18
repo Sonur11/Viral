@@ -221,6 +221,8 @@ Config.RECOGNIZE_STARE = {
 
 -- Debug keys (hold CTRL+SHIFT) ------------------------------------------------------------------
 Config.DEBUG_LOG = true
+-- Extra developer keys (4 log outfit, 5 preview card, 6 report here). Off in the public version.
+Config.DEV_KEYS = false
 Config.KEY_STATUS = "0" -- status notice
 Config.KEY_FORCE = "9" -- start an incident now (test without causing chaos)
 Config.KEY_RESET = "8" -- set fame to 0

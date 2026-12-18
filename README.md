@@ -33,13 +33,13 @@ Requirements: VODKA with VISE (tested with VISE 0.7.1, game language English).
 ## Updates
 
 The installer's "Check for updates" reads [`latest.json`](latest.json) from this repository, verifies the
-download against its SHA-256 checksum and replaces only Viral's own files. Your old `viral_config.luau`
-is kept as a `.bak` file.
+download against its SHA-256 checksum and replaces only Viral's own files. Settings you changed in
+`viral_config.luau` are kept, new settings from the update are added, and your old file is saved as a `.bak` copy.
 
 ## Test keys
 
 Hold `CTRL + SHIFT` and press a number on the top row:
-`0` status · `9` test incident · `8` set fame to 0 · `7` +20 fame · `6` report here · `4` log outfit
+`0` status · `9` test incident · `8` set fame to 0 · `7` +20 fame
 
 ## Known limits
 

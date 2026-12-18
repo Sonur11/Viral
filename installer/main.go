@@ -25,16 +25,17 @@ import (
 var payload embed.FS
 
 // Set at build time (-ldflags "-X main.Version=...").
-var Version = "1.0.0"
+var Version = "1.0.1"
 
 // Default place to look for updates. Can be overridden without a rebuild by putting the
 // address into a file named update_url.txt next to this program.
 var DefaultManifestURL = ""
 
 const (
-	versionFile = "scripts/viral_version.txt"
-	configFile  = "scripts/lib/viral_config.luau"
-	maxZip      = 20 << 20
+	versionFile  = "scripts/viral_version.txt"
+	configFile   = "scripts/lib/viral_config.luau"
+	defaultsFile = "scripts/lib/viral_config.defaults.txt"
+	maxZip       = 20 << 20
 )
 
 var in = bufio.NewReader(os.Stdin)
@@ -146,24 +147,45 @@ func writeFile(game, rel string, data []byte) error {
 	return os.Rename(tmp, dst)
 }
 
-// Keeps your own settings: an old, changed viral_config.luau is saved as a .bak file first.
-func backupConfig(game string, files map[string][]byte) {
+// Settings: the new file brings new settings and new default values, but every value you changed
+// yourself is kept. The old file is always saved as a .bak first.
+func mergedConfig(game string, files map[string][]byte) (map[string][]byte, string) {
+	nw, ok := files[configFile]
+	if !ok {
+		return files, ""
+	}
 	dst := filepath.Join(game, filepath.FromSlash(configFile))
 	old, err := os.ReadFile(dst)
-	nw, ok := files[configFile]
-	if err != nil || !ok || bytes.Equal(old, nw) {
-		return
+	out := map[string][]byte{}
+	for k, v := range files {
+		out[k] = v
 	}
-	bak := dst + ".bak-" + time.Now().Format("20060102-150405")
-	if os.WriteFile(bak, old, 0o644) == nil {
-		fmt.Println("Your old settings file was saved as:")
-		fmt.Println("  " + bak)
-		fmt.Println("(New versions can add settings, so the new file is used. Copy over your own values if you changed any.)")
+	out[defaultsFile] = nw // remember what the shipped defaults were
+	if err != nil {
+		return out, ""
 	}
+	def, derr := os.ReadFile(filepath.Join(game, filepath.FromSlash(defaultsFile)))
+	if derr != nil {
+		if emb, e := embeddedFiles(); e == nil && emb[configFile] != nil {
+			def = emb[configFile] // first update: compare against what this installer shipped
+		} else {
+			def = old
+		}
+	}
+	merged, kept, added := mergeConfig(string(old), string(def), string(nw))
+	out[configFile] = []byte(merged)
+	msg := fmt.Sprintf("Settings: kept %d of your own values, %d new settings added.", kept, added)
+	if !bytes.Equal([]byte(norm(string(old))), []byte(norm(merged))) {
+		bak := dst + ".bak-" + time.Now().Format("20060102-150405")
+		if os.WriteFile(bak, old, 0o644) == nil {
+			msg += "\nYour old settings file was saved as: " + bak
+		}
+	}
+	return out, msg
 }
 
 func installFiles(game string, files map[string][]byte, version string) error {
-	backupConfig(game, files)
+	files, msg := mergedConfig(game, files)
 	names := make([]string, 0, len(files))
 	for n := range files {
 		names = append(names, n)
@@ -173,6 +195,9 @@ func installFiles(game string, files map[string][]byte, version string) error {
 		if err := writeFile(game, n, files[n]); err != nil {
 			return fmt.Errorf("could not write %s: %w", n, err)
 		}
+	}
+	if msg != "" {
+		fmt.Println(msg)
 	}
 	return writeFile(game, versionFile, []byte(version+"\n"))
 }
@@ -210,7 +235,7 @@ func doUninstall(game string) {
 			n++
 		}
 	}
-	for _, rel := range []string{"scripts/viral.luau", "scripts/viral_posts_README.md", versionFile} {
+	for _, rel := range []string{"scripts/viral.luau", "scripts/viral_posts_README.md", versionFile, defaultsFile} {
 		rm(filepath.Join(game, filepath.FromSlash(rel)))
 	}
 	if m, _ := filepath.Glob(filepath.Join(game, "scripts", "lib", "viral_*.luau")); m != nil {

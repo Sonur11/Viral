@@ -18,7 +18,6 @@ scripts\lib\viral_*.luau
 
 TEST KEYS (hold CTRL + SHIFT, then press a number on the top number row)
 0 status | 9 test incident | 8 set fame to 0 | 7 +20 fame
-6 report here | 5 test card (only when cards are on) | 4 log outfit
 
 CUSTOMIZE
 All values (chances, times, points) are in scripts\lib\viral_config.luau.

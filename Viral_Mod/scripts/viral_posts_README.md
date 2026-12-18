@@ -26,7 +26,7 @@ Config.POSTS_ENABLED = false   -- true = use the Snapmatic-style cards
 ```
 
 - `false` (now): a posted clip shows the original notice again, e.g. "Someone posted a video of you. A video of you is trending." (for several: "3 videos of you were posted. …"). This part is in `lib/viral_fame.luau` (`Fame.tick`).
-- **CTRL+SHIFT+5** still shows a preview card (without changing any points).
+- With `Config.DEV_KEYS = true`, **CTRL+SHIFT+5** shows a preview card (without changing any points).
 
 More settings there: `POST_TITLE_SIZE` / `POST_TEXT_SIZE` (font size, currently 40), `POST_CARD_SECONDS`,
 `POST_CARD_GAP`, `POST_QUEUE_MAX`, `POST_ICON` (your own image, see below).
