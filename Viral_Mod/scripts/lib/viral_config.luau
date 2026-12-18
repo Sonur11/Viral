@@ -155,6 +155,13 @@ Config.POSTER_FAME_FILMED = { [1] = 0, [2] = 0, [3] = 10, [4] = 20, [5] = 30, [6
 Config.POSTER_DELAY_MIN = 1
 Config.POSTER_DELAY_MAX = 3
 
+-- At this wanted level the poster goes up at once and fame jumps to MAX_FAME (no need to escape).
+Config.POSTER_INSTANT_STARS = 6
+-- The poster also goes up when the police have lost you but the stars are still there (search area).
+-- POSTER_SEARCH_SECONDS: how long the police must have lost you first. Only what is not yet paid
+-- in this chase is added, so the same chase never pays twice.
+Config.POSTER_ON_SEARCH = true
+Config.POSTER_SEARCH_SECONDS = 3
 -- Changing clothes ---------------------------------------------------------------------------
 Config.OUTFIT_CHECK = 3 -- seconds between outfit checks (one check takes ~0.3 ms)
 -- How much a change of look takes off (the biggest one applies):

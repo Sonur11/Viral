@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "url": "https://raw.githubusercontent.com/Sonur11/Viral/main/downloads/Viral_Mod_1.0.1.zip",
-  "sha256": "d30fc3a659612cda39f4e64a77f3fdd391ae715da531fcc051c62515f3e59070",
-  "notes": "Settings are kept on update. Only test keys 0, 9, 8 and 7 are active."
+  "version": "1.0.2",
+  "url": "https://raw.githubusercontent.com/Sonur11/Viral/main/downloads/Viral_Mod_1.0.2.zip",
+  "sha256": "eb8acbba69254903d465f460330efcba33439cdf198485b0611769814e7475b0",
+  "notes": "At 6 stars the wanted poster is online at once (fame 100). The poster also goes up when the police lose you and a search area appears."
 }

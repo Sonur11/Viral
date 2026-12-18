@@ -136,8 +136,14 @@ At most **3** people react at once. You are not recognized while driving faster 
 
 ### 7. Wanted poster
 
-If you **escape the police** (stars go to 0 without dying or being arrested), the police put a wanted poster online
-1–3 s later (not if you are wanted again by then). Fame depends on the **highest star count of that chase**:
+The police put a wanted poster of you online (1–3 s delay) in these cases:
+
+- **At 6 stars: at once.** Fame jumps straight to 100, you do not have to escape first (`POSTER_INSTANT_STARS`).
+- **When the police lose you but the stars are still there** (a search area is created): after the police have lost you
+  for 3 s (`POSTER_SEARCH_SECONDS`).
+- **When the stars are gone** because you escaped (no death, no arrest).
+
+Fame depends on the **highest star count of that chase**:
 
 | Stars | Nobody filmed you | At least one clip of you was posted |
 |---|---|---|
@@ -146,9 +152,12 @@ If you **escape the police** (stars go to 0 without dying or being arrested), th
 | 3 | +25 | +10 |
 | 4 | +40 | +20 |
 | 5 | +50 | +30 |
-| 6 | +100 | +100 |
+| 6 | 100 at once | 100 at once |
 
 If you were filmed, the smaller column is used **instead** (the clips already made you known).
+The values build up and are never paid twice in one chase: if the poster already went up in the search phase and the stars
+then go to 0, only the difference (if any) is added. A poster that is waiting is cancelled if you are wanted again before it goes up
+(except in the search phase).
 
 ### 8. Fame fades
 

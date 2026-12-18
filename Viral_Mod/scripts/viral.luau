@@ -26,7 +26,11 @@ local next_outfit_check = 0
 local outfit_of: { [string]: { clothes: { [number]: boolean }, all: { [number]: boolean } } } = {}
 local film_target = 0 -- how many may film you during this trouble (depends on the crowd)
 local next_recount = 0
-local poster_pending: { at: number, stars: number, filmed: boolean }? = nil
+local poster_pending: { at: number, stars: number, filmed: boolean, paid: number, search: boolean }? = nil
+local poster_paid = 0 -- poster fame already given in this chase (the totals of the table build up)
+local instant_done = false -- the 6-star poster was already given in this chase
+local lost_since: number? = nil -- since when the police have lost you while you still have stars
+local next_search_check = 0
 local outfit_bonus_at: { [string]: number } = {} -- last time a change lowered fame
 -- times at which the next filmer may start during the current incident (sorted)
 local film_slots: { number } = {}
@@ -117,33 +121,68 @@ local function start_incident(now: number, why: string)
     incident_until = now + Config.INCIDENT_SECONDS
 end
 
+local function poster_total(stars: number, filmed: boolean): number
+    return (if filmed then Config.POSTER_FAME_FILMED[stars] else Config.POSTER_FAME[stars]) or 0
+end
+
 -- You got away from the police: 1-3 s later the wanted poster goes online -> fame.
 local function wanted_poster(_me: string)
     local stars = math.clamp(episode_max_stars, 0, 6)
     poster_pending = { at = vise.time.clock() + rand(Config.POSTER_DELAY_MIN, Config.POSTER_DELAY_MAX),
-        stars = stars, filmed = episode_clips > 0 }
+        stars = stars, filmed = episode_clips > 0, paid = poster_paid, search = false }
     Game.log(string.format("escaped with max %d stars, %d clips -> poster pending", stars, episode_clips))
+end
+
+-- The police lost you but the stars are still there (search area): the poster can go up now.
+-- Only the part not yet paid in this chase is added.
+local function search_tick(me: string, now: number)
+    if not Config.POSTER_ON_SEARCH or now < next_search_check then return end
+    next_search_check = now + 1
+    if Game.wanted(me) == 0 then
+        lost_since = nil
+        return
+    end
+    if Game.in_pursuit(me) then
+        lost_since = nil
+        return
+    end
+    lost_since = lost_since or now
+    if now - lost_since < Config.POSTER_SEARCH_SECONDS or poster_pending then return end
+    local stars = math.clamp(episode_max_stars, 0, 6)
+    local filmed = episode_clips > 0
+    if poster_total(stars, filmed) > poster_paid then
+        poster_pending = { at = now + rand(Config.POSTER_DELAY_MIN, Config.POSTER_DELAY_MAX),
+            stars = stars, filmed = filmed, paid = poster_paid, search = true }
+        Game.log(string.format("search phase: police lost you with %d stars -> poster pending", stars))
+    end
 end
 
 local function poster_tick(me: string, now: number)
     local p = poster_pending
     if not p or now < p.at then return end
     poster_pending = nil
-    if Game.wanted(me) > 0 then
+    if not p.search and Game.wanted(me) > 0 then
         Game.log("poster cancelled: wanted again")
         return
     end
-    local total = (if p.filmed then Config.POSTER_FAME_FILMED[p.stars] else Config.POSTER_FAME[p.stars]) or 0
-    Game.log(string.format("poster: max %d stars, %s -> +%d fame", p.stars, if p.filmed then "filmed" else "not filmed", total))
-    if total > 0 then
-        Fame.add(Game.model(me), total, true)
-        Game.notice("You got away. The police put a wanted poster of you online.", 5)
+    local total = poster_total(p.stars, p.filmed)
+    local extra = total - p.paid
+    Game.log(string.format("poster: max %d stars, %s, %s -> +%d fame", p.stars, if p.filmed then "filmed" else "not filmed",
+        if p.search then "search phase" else "escaped", math.max(extra, 0)))
+    if extra > 0 then
+        Fame.add(Game.model(me), extra, true)
+        Game.notice(if p.search then "The police put a wanted poster of you online."
+            else "You got away. The police put a wanted poster of you online.", 5)
     end
+    if p.search then poster_paid = math.max(poster_paid, total) end
 end
 
 local function reset_episode()
     episode_max_stars = 0
     episode_clips = 0
+    poster_paid = 0
+    instant_done = false
+    lost_since = nil
 end
 
 -- What counts as trouble: shooting, fighting, a wanted level that goes up.
@@ -157,6 +196,14 @@ local function check_behaviour(me: string, now: number)
     local w = Game.wanted(me)
     if w > last_wanted then start_incident(now, "wanted level " .. w) end
     if w > episode_max_stars then episode_max_stars = w end
+    if w >= Config.POSTER_INSTANT_STARS and not instant_done then
+        -- top wanted level: the poster is online at once, no need to get away first
+        instant_done = true
+        Fame.set(Game.model(me), Config.MAX_FAME)
+        poster_paid = Config.MAX_FAME
+        Game.log(string.format("%d stars: wanted poster online at once -> fame %d", w, Config.MAX_FAME))
+        Game.notice("The police put a wanted poster of you online.", 5)
+    end
     if w == 0 and last_wanted > 0 then
         wanted_poster(me) -- stars gone without death or arrest (those are handled before)
         reset_episode()
@@ -445,6 +492,7 @@ vise.on_tick(function(_dt)
 
     Filmers.tick(me, now, now < shots_near_until)
     Game.report_tick(me)
+    search_tick(me, now)
     poster_tick(me, now)
     Fame.tick(now, dt, decay_rate(me, hot))
 end)

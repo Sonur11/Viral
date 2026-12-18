@@ -25,7 +25,7 @@ import (
 var payload embed.FS
 
 // Set at build time (-ldflags "-X main.Version=...").
-var Version = "1.0.1"
+var Version = "1.0.2"
 
 // Default place to look for updates. Can be overridden without a rebuild by putting the
 // address into a file named update_url.txt next to this program.
