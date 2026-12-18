@@ -41,11 +41,6 @@ download against its SHA-256 checksum and replaces only Viral's own files. Setti
 Hold `CTRL + SHIFT` and press a number on the top row:
 `0` status · `9` test incident · `8` set fame to 0 · `7` +20 fame
 
-## Known limits
-
-- The Snapmatic-style post cards are switched off. VISE 0.7.1 cannot show the real Snapmatic message at the bottom left. See [`Viral_Mod/scripts/viral_posts_README.md`](Viral_Mod/scripts/viral_posts_README.md).
-- Back up your save games before use. Use at your own risk.
-
 ## License
 
 MIT, with a no-affiliation notice. See [`LICENSE`](LICENSE).
